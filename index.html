@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Speak Up! 中1英会話トレーニング</title>
+<style>
+:root{
+  --bg:#f5f6fa; --card:#fff; --ink:#1d2433; --sub:#5b6478; --line:#e3e6ee;
+  --pri:#2f6fed; --pri-d:#1f55c4; --ok:#1f9d55; --ng:#d64545; --warn:#c77700; --soft:#eef3ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 16px;background:var(--soft);color:var(--pri-d);font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--pri);color:#fff}
+button.big{width:100%;padding:18px;font-size:1.15rem;border-radius:16px}
+button.ghost{background:transparent;color:var(--sub);padding:8px 10px}
+button.danger{background:#fdecec;color:var(--ng)}
+#app{max-width:680px;margin:0 auto;padding:12px 14px calc(84px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
+header.top h1{font-size:1.15rem;margin:0}
+header.top h1 span{color:var(--pri)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+.card h2{font-size:1.02rem;margin:0 0 10px}
+.muted{color:var(--sub);font-size:.88rem}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border-radius:14px;padding:12px 8px;text-align:center;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+.stat b{display:block;font-size:1.5rem}
+.stat span{font-size:.78rem;color:var(--sub)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.setcard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.setcard:first-of-type{border-top:none}
+.setcard .t{font-weight:600}
+.warn{background:#fff6e6;border:1px solid #f3d39b;color:#7a4a00}
+nav#nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav#nav .in{display:flex;max-width:680px;width:100%}
+nav#nav button{flex:1;background:none;border-radius:0;color:var(--sub);padding:10px 4px 12px;font-size:.78rem;font-weight:600}
+nav#nav button .ic{display:block;font-size:1.3rem;line-height:1.4}
+nav#nav button.on{color:var(--pri)}
+/* session */
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.step{font-weight:700;color:var(--pri-d)}
+.prog{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--pri)}
+.prompt-en{font-size:1.45rem;font-weight:700;line-height:1.4;margin:6px 0}
+.prompt-ja{font-size:1.05rem;color:var(--sub);margin:4px 0}
+.prompt-big-ja{font-size:1.35rem;font-weight:700;line-height:1.5;margin:6px 0}
+.hint{background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:1.05rem}
+.controls{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}
+button.mic{background:var(--pri);color:#fff;font-size:1.2rem;padding:18px}
+button.mic.rec{background:var(--ng);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,69,69,.5)}70%{box-shadow:0 0 0 14px rgba(214,69,69,0)}100%{box-shadow:0 0 0 0 rgba(214,69,69,0)}}
+.fb{margin-top:14px;border-radius:12px;padding:12px;display:none}
+.fb.show{display:block}
+.fb.ok{background:#e8f7ee;border:1px solid #b6e3c7}
+.fb.ng{background:#fdecec;border:1px solid #f2c1c1}
+.fb.info{background:#f1f3f8;border:1px solid var(--line)}
+.fb .ttl{font-weight:700;font-size:1.1rem;margin-bottom:4px}
+.tok{display:inline-block;margin:2px 3px;padding:1px 4px;border-radius:6px}
+.tok.hit{background:#d6f2e0}
+.tok.miss{background:#f9d0d0;color:#9b1c1c;text-decoration:underline}
+.nextrow{display:flex;gap:10px;margin-top:12px}
+.nextrow button{flex:1}
+.chat{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;max-height:38vh;overflow-y:auto;padding:4px}
+.bub{max-width:85%;padding:8px 12px;border-radius:14px;font-size:.98rem;line-height:1.35}
+.bub small{display:block;color:var(--sub);font-size:.8rem}
+.bub.a{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.bub.b{align-self:flex-end;background:#dfe9ff}
+.scene{font-size:.88rem;color:var(--sub);margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600}
+td.n,th.n{text-align:right}
+textarea,input[type=text],select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem}
+label.f{display:block;font-weight:600;margin:10px 0 4px;font-size:.92rem}
+details{border-top:1px solid var(--line);padding:8px 0}
+details summary{cursor:pointer;font-weight:600}
+.lines div{font-size:.88rem;padding:3px 0}
+.tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--pri-d);margin-left:6px;vertical-align:middle}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;max-width:90vw}
+#toast.show{opacity:.95}
+.stars{font-size:2rem;text-align:center;margin:8px 0}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top"><h1><span>Speak Up!</span> 中1英会話</h1><span class="muted" id="hdrInfo"></span></header>
+  <main id="view"></main>
+</div>
+<nav id="nav"><div class="in">
+  <button data-tab="home" class="on"><span class="ic">🏠</span>ホーム</button>
+  <button data-tab="material"><span class="ic">📚</span>教材</button>
+  <button data-tab="records"><span class="ic">📊</span>記録</button>
+  <button data-tab="settings"><span class="ic">⚙️</span>設定</button>
+</div></nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   内蔵教材(オリジナル。教科書本文は含まない)
+   rp: [役割(A=相手 / B=自分), 英語, 日本語, 別解の配列]
+   q : [日本語, 英語, 別解の配列]
+   ============================================================ */
+const SETS = [
+{ id:"be", title:"自己紹介", grammar:"be動詞", scene:"カナダから来た留学生のエマと、初めて話します。",
+  rp:[
+    ["A","Hi! I'm Emma. I'm from Canada.","こんにちは!私はエマ。カナダから来たの。"],
+    ["B","Hi, Emma. I'm Ken.","こんにちは、エマ。僕はケンです。"],
+    ["A","Nice to meet you, Ken. Are you a student here?","はじめまして、ケン。ここの生徒なの?"],
+    ["B","Yes, I am. I'm a first-year student.","うん、そうだよ。1年生だよ。"],
+    ["A","Is this school big?","この学校は大きいの?"],
+    ["B","Yes, it is. It's very big.","うん。とても大きいよ。"],
+    ["A","Is that boy your friend?","あの男の子は友だち?"],
+    ["B","Yes, he is. He's Taro.","うん、そうだよ。タロウだよ。"],
+    ["A","Are you hungry?","おなかすいてる?"],
+    ["B","No, I'm not. I'm fine.","ううん、すいてないよ。大丈夫。"]
+  ],
+  q:[
+    ["私は13歳です。","I am thirteen.",["I am thirteen years old."]],
+    ["彼女は私の先生です。","She is my teacher.",[]],
+    ["これは私のかばんです。","This is my bag.",[]],
+    ["あなたは疲れていますか?","Are you tired?",[]],
+    ["私はサッカーファンではありません。","I am not a soccer fan.",[]],
+    ["あれは図書館ですか?","Is that a library?",[]]
+  ]},
+{ id:"do", title:"好きなこと・ふだんのこと", grammar:"一般動詞", scene:"アメリカ人のマイクと、好きなことについて話します。",
+  rp:[
+    ["A","Do you like sports?","スポーツは好き?"],
+    ["B","Yes, I do. I like soccer.","うん。サッカーが好きだよ。"],
+    ["A","Do you play soccer every day?","毎日サッカーするの?"],
+    ["B","No, I don't. I play it on Sundays.","ううん。日曜日にするよ。",["No, I don't. I play soccer on Sundays."]],
+    ["A","What do you do after school?","放課後は何をするの?"],
+    ["B","I study English and play video games.","英語を勉強して、ゲームをするよ。",["I study English and I play video games."]],
+    ["A","Do you have any pets?","ペットは飼ってる?"],
+    ["B","Yes, I have a dog.","うん、犬を飼ってるよ。",["Yes, I do. I have a dog."]]
+  ],
+  q:[
+    ["私は毎日英語を勉強します。","I study English every day.",[]],
+    ["私は朝ごはんにパンを食べます。","I eat bread for breakfast.",["I have bread for breakfast."]],
+    ["あなたは猫が好きですか?","Do you like cats?",[]],
+    ["私はテレビを見ません。","I don't watch TV.",[]],
+    ["私たちは月曜日に音楽の授業があります。","We have music on Monday.",["We have music class on Monday.","We have music on Mondays."]],
+    ["あなたは自転車を持っていますか?","Do you have a bike?",["Do you have a bicycle?"]]
+  ]},
+{ id:"wh", title:"学校生活", grammar:"疑問詞(what / where / how など)", scene:"ALTのブラウン先生と、学校生活について話します。",
+  rp:[
+    ["A","Good morning! What time do you get up every day?","おはよう!毎日何時に起きるの?"],
+    ["B","I get up at six thirty.","6時半に起きます。"],
+    ["A","How do you come to school?","どうやって学校に来るの?"],
+    ["B","I walk to school.","歩いて来ます。",["I come to school on foot."]],
+    ["A","How many classes do you have on Monday?","月曜日は授業がいくつある?"],
+    ["B","I have six classes.","6時間あります。",["I have six classes on Monday."]],
+    ["A","What is your favorite subject?","いちばん好きな教科は何?"],
+    ["B","My favorite subject is science.","いちばん好きな教科は理科です。",["I like science."]],
+    ["A","Where do you eat lunch?","お昼ごはんはどこで食べるの?"],
+    ["B","I eat lunch in my classroom.","教室で食べます。",["In my classroom."]]
+  ],
+  q:[
+    ["あなたは何のスポーツが好きですか?","What sport do you like?",["What sports do you like?"]],
+    ["あなたはどこに住んでいますか?","Where do you live?",[]],
+    ["今何時ですか?","What time is it?",["What time is it now?"]],
+    ["あなたは本を何冊持っていますか?","How many books do you have?",[]],
+    ["あなたはいつ宿題をしますか?","When do you do your homework?",[]],
+    ["あなたの誕生日はいつですか?","When is your birthday?",[]]
+  ]},
+{ id:"can", title:"できること・お願い", grammar:"can", scene:"クラスメートのルーシーと、できることについて話します。",
+  rp:[
+    ["A","Can you swim?","泳げる?"],
+    ["B","Yes, I can. I can swim fast.","うん、泳げるよ。速く泳げるよ。"],
+    ["A","Can you play the piano?","ピアノは弾ける?"],
+    ["B","No, I can't. But I can play the guitar a little.","ううん、弾けない。でもギターなら少し弾けるよ。"],
+    ["A","Can you help me with my homework?","宿題を手伝ってくれる?"],
+    ["B","Sure. What subject?","いいよ。何の教科?"],
+    ["A","Math. Can you come to my house tomorrow?","数学。明日うちに来られる?"],
+    ["B","Sorry, I can't. I have a soccer game.","ごめん、行けないんだ。サッカーの試合があるんだ。"]
+  ],
+  q:[
+    ["私は速く走れます。","I can run fast.",[]],
+    ["彼は泳げません。","He can't swim.",[]],
+    ["あなたは料理ができますか?","Can you cook?",[]],
+    ["窓を開けてもいいですか?","Can I open the window?",[]],
+    ["私は英語を少し話せます。","I can speak English a little.",["I can speak a little English."]],
+    ["ここで写真を撮ってもいいですか?","Can I take pictures here?",["Can I take a picture here?"]]
+  ]},
+{ id:"s3", title:"家族・友だちの紹介", grammar:"三人称単数現在(三単現)", scene:"エマに、家族のことを紹介します。",
+  rp:[
+    ["A","Tell me about your family.","あなたの家族のことを教えて。"],
+    ["B","I have a brother. He is ten.","弟がいるよ。10歳だよ。",["I have a brother. He is ten years old."]],
+    ["A","What does he like?","弟さんは何が好きなの?"],
+    ["B","He likes baseball. He plays it every weekend.","野球が好き。毎週末やってるよ。",["He likes baseball. He plays baseball every weekend."]],
+    ["A","Does he go to your school?","あなたと同じ学校に通ってるの?"],
+    ["B","No, he doesn't. He goes to an elementary school.","ううん。小学校に通ってるよ。"],
+    ["A","Does your father cook?","お父さんは料理をする?"],
+    ["B","Yes, he does. He makes curry on Sundays.","うん、するよ。日曜日にカレーを作るんだ。"]
+  ],
+  q:[
+    ["彼はサッカーをします。","He plays soccer.",[]],
+    ["私の姉はピアノを弾きます。","My sister plays the piano.",[]],
+    ["ケンは毎朝7時に起きます。","Ken gets up at seven every morning.",[]],
+    ["彼女は犬を飼っていますか?","Does she have a dog?",[]],
+    ["私の父はコーヒーを飲みません。","My father doesn't drink coffee.",["My dad doesn't drink coffee."]],
+    ["彼はどこに住んでいますか?","Where does he live?",[]]
+  ]}
+];
+
+/* ============================================================
+   ユーティリティ
+   ============================================================ */
+const KEY = "speakup_v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const fmtD = ts => { const d = new Date(ts); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const today = () => fmtD(Date.now());
+const hash = s => { let h = 5381; for (const c of String(s)) h = ((h<<5) + h + c.charCodeAt(0)) | 0; return (h>>>0).toString(36); };
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2600); }
+
+/* ============================================================
+   データ保存(この端末のブラウザ内のみ)
+   ============================================================ */
+let storageOK = true;
+function load(){
+  let d = null;
+  try { const raw = localStorage.getItem(KEY); if (raw) d = JSON.parse(raw); } catch(e){ storageOK = false; }
+  if (!d || d.v !== 1) d = { v:1, deviceId: rid(), settings:{}, logs:[], sessions:[], custom:[] };
+  d.settings = Object.assign({ rate:0.85, voiceURI:"", threshold:0.75, sessionMin:15 }, d.settings || {});
+  d.logs = d.logs || []; d.sessions = d.sessions || []; d.custom = d.custom || [];
+  return d;
+}
+let DB = load();
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); storageOK = true; }
+  catch(e){ storageOK = false; toast("記録を保存できませんでした(ブラウザの設定を確認してください)"); }
+}
+
+/* ============================================================
+   教材アクセス
+   ============================================================ */
+const allSets = () => SETS.concat(DB.custom);
+const getSet = id => allSets().find(s => s.id === id);
+function itemsOf(set){
+  const out = [];
+  (set.rp||[]).forEach(l => { if (l[0]==="B") out.push({ id:`${set.id}-rp-${hash(l[1])}`, setId:set.id, kind:"rp", en:l[1], ja:l[2]||"", alt:l[3]||[] }); });
+  (set.q||[]).forEach(q => out.push({ id:`${set.id}-q-${hash(q[1])}`, setId:set.id, kind:"q", ja:q[0], en:q[1], alt:q[2]||[] }));
+  return out;
+}
+function itemIndex(){ const m={}; allSets().forEach(s => itemsOf(s).forEach(it => m[it.id]=it)); return m; }
+function latestMap(){ const m={}; for (const l of DB.logs){ if (!m[l.item] || m[l.item].t < l.t) m[l.item]=l; } return m; }
+function mastery(set){
+  const items = itemsOf(set); if (!items.length) return 0;
+  const m = latestMap(); let s = 0;
+  items.forEach(it => { if (m[it.id]) s += m[it.id].r; });
+  return s / (items.length*2);
+}
+function reviewItems(){
+  const m = latestMap(), idx = itemIndex();
+  return Object.values(m).filter(l => l.r < 2 && idx[l.item])
+    .sort((a,b) => a.r - b.r || b.t - a.t).map(l => idx[l.item]);
+}
+const sessionsOf = id => DB.sessions.filter(s => s.set === id);
+const rpCount = id => DB.sessions.filter(s => s.set === id && s.rpDone).length;
+function hintLevel(setId){ const c = rpCount(setId); return c < 2 ? 0 : c < 4 ? 1 : 2; }
+function recommendSet(){
+  const cands = allSets().filter(s => itemsOf(s).length);
+  let best = null, bc = Infinity;
+  cands.forEach(s => { const c = sessionsOf(s.id).length; if (c < bc){ bc=c; best=s; } });
+  return best;
+}
+function dayStats(){
+  const days = {};
+  DB.sessions.forEach(s => { days[s.d] = days[s.d] || {sec:0,n:0,ok:0,first:0}; days[s.d].sec += s.sec; });
+  DB.logs.forEach(l => { days[l.d] = days[l.d] || {sec:0,n:0,ok:0,first:0}; days[l.d].n++; if (l.r>0) days[l.d].ok++; if (l.r===2) days[l.d].first++; });
+  return days;
+}
+function streak(){
+  const days = dayStats(); const has = d => days[d] && (days[d].sec >= 60 || days[d].n >= 3);
+  const d = new Date(); if (!has(fmtD(d))) d.setDate(d.getDate()-1);
+  let n = 0; while (has(fmtD(d))) { n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+
+/* ============================================================
+   音声(読み上げ・認識)
+   ============================================================ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const hasSR = !!SR;
+const hasTTS = "speechSynthesis" in window;
+let voices = [];
+function loadVoices(){ if (!hasTTS) return; voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); }
+if (hasTTS){ loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); if (currentTab==="settings" && !S) render(); }; }
+function pickVoice(){
+  if (DB.settings.voiceURI){ const v = voices.find(v => v.voiceURI === DB.settings.voiceURI); if (v) return v; }
+  return voices.find(v => v.lang==="en-US" && /Google|Samantha|Aaron|Nicky|Ava|Allison/i.test(v.name))
+      || voices.find(v => v.lang==="en-US") || voices.find(v => /^en/i.test(v.lang)) || null;
+}
+let speakToken = 0;
+function speak(text, cb){
+  const my = ++speakToken;
+  if (!hasTTS){ if (cb) setTimeout(cb, 300); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; const v = pickVoice(); if (v) u.voice = v; u.rate = DB.settings.rate;
+  let done = false;
+  const fin = () => { if (done) return; done = true; clearTimeout(timer); if (my === speakToken && cb) cb(); };
+  u.onend = fin; u.onerror = fin;
+  const timer = setTimeout(fin, 1800 + text.length * 120 / DB.settings.rate);
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){ speakToken++; if (hasTTS) speechSynthesis.cancel(); }
+
+let rec = null;
+function listen(h){
+  stopSpeak(); abortListen();
+  const r = new SR(); rec = r;
+  r.lang = "en-US"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  let finals = [], interim = "", err = null;
+  r.onresult = e => {
+    finals = []; interim = "";
+    for (let i=0;i<e.results.length;i++){
+      const res = e.results[i];
+      if (res.isFinal) finals.push(Array.from(res).map(a => a.transcript)); else interim += res[0].transcript;
+    }
+    if (h.onInterim) h.onInterim((finals.map(f=>f[0]).join(" ")+" "+interim).trim());
+  };
+  r.onerror = e => { err = e.error; };
+  r.onend = () => {
+    clearTimeout(t); if (rec === r) rec = null;
+    if (r._aborted) return;
+    let alts = [];
+    if (finals.length === 1) alts = finals[0];
+    else if (finals.length > 1) alts = [finals.map(f=>f[0]).join(" ")];
+    if (!alts.length && interim.trim()) alts = [interim];
+    h.onDone(alts.map(s => s.trim()).filter(Boolean), err);
+  };
+  const t = setTimeout(() => { try { r.stop(); } catch(e){} }, 10000);
+  try { r.start(); if (h.onStart) h.onStart(); }
+  catch(e){ clearTimeout(t); rec = null; h.onDone([], "start-failed"); }
+}
+function stopListen(){ if (rec) try { rec.stop(); } catch(e){} }
+function abortListen(){ if (rec){ const r = rec; rec = null; r._aborted = true; try { r.abort(); } catch(e){} } }
+
+/* ============================================================
+   判定(表記ゆれを吸収して単語単位で比較)
+   ============================================================ */
+const ONES = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const TENS = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+function numW(n){
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n/10)] + (n%10 ? " "+ONES[n%10] : "");
+  if (n < 1000) return ONES[Math.floor(n/100)] + " hundred" + (n%100 ? " "+numW(n%100) : "");
+  return String(n);
+}
+const CONTR = {"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","he's":"he is","she's":"she is","it's":"it is","that's":"that is","what's":"what is","where's":"where is","who's":"who is","there's":"there is","here's":"here is","how's":"how is","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","won't":"will not","i'll":"i will","you'll":"you will","let's":"let us","i've":"i have"};
+const SPELL = {favourite:"favorite", colour:"color", okay:"ok", mum:"mom"};
+function norm(s){
+  s = String(s).toLowerCase().replace(/[’‘`]/g, "'");
+  s = s.replace(/(\d{1,2}):(\d{2})/g, (m,h,mm) => " "+numW(+h)+(mm==="00" ? "" : " "+(mm[0]==="0" ? "oh "+numW(+mm[1]) : numW(+mm)))+" ");
+  s = s.replace(/\d+/g, d => " "+numW(+d)+" ");
+  s = s.replace(/o'clock|o clock/g, " ").replace(/-/g, " ").replace(/[^a-z' ]/g, " ");
+  const out = [];
+  for (const x of s.split(/\s+/)){
+    if (!x) continue;
+    if (CONTR[x]) { out.push(...CONTR[x].split(" ")); continue; }
+    let y = x.replace(/^'+|'+$/g, ""); if (!y) continue;
+    out.push(SPELL[y] || y);
+  }
+  const res = [];
+  for (let i=0;i<out.length;i++){ if (out[i]==="can" && out[i+1]==="not"){ res.push("cannot"); i++; } else res.push(out[i]); }
+  return res;
+}
+function align(t, s){
+  const n=t.length, m=s.length;
+  const D = Array.from({length:n+1}, () => new Array(m+1).fill(0));
+  for (let i=0;i<=n;i++) D[i][0]=i;
+  for (let j=0;j<=m;j++) D[0][j]=j;
+  for (let i=1;i<=n;i++) for (let j=1;j<=m;j++)
+    D[i][j] = Math.min(D[i-1][j]+1, D[i][j-1]+1, D[i-1][j-1] + (t[i-1]===s[j-1] ? 0 : 1));
+  const marks = new Array(n).fill(false);
+  let i=n, j=m;
+  while (i>0 && j>0){
+    if (t[i-1]===s[j-1] && D[i][j]===D[i-1][j-1]) { marks[i-1]=true; i--; j--; }
+    else if (D[i][j]===D[i-1][j-1]+1) { i--; j--; }
+    else if (D[i][j]===D[i-1][j]+1) { i--; }
+    else { j--; }
+  }
+  return { dist:D[n][m], marks };
+}
+function judge(item, saids){
+  const targets = [item.en, ...(item.alt||[])];
+  let best = null;
+  for (const said of saids) for (const tg of targets){
+    const T = norm(tg), Sx = norm(said);
+    const a = align(T, Sx);
+    const score = 1 - a.dist / Math.max(T.length, Sx.length, 1);
+    if (!best || score > best.score) best = { score, tokens:T, marks:a.marks, said, target:tg };
+  }
+  best.ok = best.score >= DB.settings.threshold - 1e-9;
+  return best;
+}
+const tokHTML = b => b.tokens.map((w,i) => `<span class="tok ${b.marks[i]?"hit":"miss"}">${esc(w)}</span>`).join("");
+
+/* ============================================================
+   画面描画
+   ============================================================ */
+let currentTab = "home";
+let S = null; // 練習中のセッション
+let timerIv = null;
+
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => {
+  if (S) return;
+  currentTab = b.dataset.tab; render();
+}));
+
+function render(){
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===currentTab));
+  $("#nav").style.display = S ? "none" : "";
+  if (S) return renderTask();
+  ({home:renderHome, material:renderMaterial, records:renderRecords, settings:renderSettings})[currentTab]();
+  window.scrollTo(0,0);
+}
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  const days = dayStats(); const td = days[today()] || {sec:0,n:0};
+  const stars = DB.logs.reduce((a,l) => a+l.r, 0);
+  const rec = recommendSet(); const rv = reviewItems();
+  let h = "";
+  if (!hasSR) h += `<div class="card warn"><b>このブラウザは音声認識に対応していません。</b><br>「自分で判定」する方式で動きます。AndroidはChrome、iPadはSafariで開いてください。</div>`;
+  if (!storageOK) h += `<div class="card warn">記録を保存できない状態です。プライベートブラウズを解除するか、ブラウザの設定を確認してください。</div>`;
+  h += `<div class="stats">
+    <div class="stat"><b>${streak()}</b><span>連続日数</span></div>
+    <div class="stat"><b>${Math.round(td.sec/60)}</b><span>今日の練習(分)</span></div>
+    <div class="stat"><b>${stars}</b><span>⭐ ぜんぶの星</span></div></div><div style="height:12px"></div>`;
+  if (rec){
+    h += `<div class="card"><h2>今日のトレーニング</h2>
+      <div class="muted">おすすめ:${esc(rec.title)}<span class="tag">${esc(rec.grammar||"自分の教材")}</span></div>
+      <div class="muted" style="margin-top:4px">まねして言う → 会話ロールプレイ → 瞬間英作文(約10〜15分)</div>
+      <div style="height:12px"></div>
+      <button class="pri big" data-start="${esc(rec.id)}">▶ はじめる</button>
+      ${rv.length ? `<div style="height:8px"></div><button class="big" id="btnReview">🔁 苦手を復習(${Math.min(rv.length,10)}問)</button>` : ""}
+    </div>`;
+  }
+  h += `<div class="card"><h2>単元を選んで練習</h2>`;
+  allSets().filter(s => itemsOf(s).length).forEach(s => {
+    const m = Math.round(mastery(s)*100);
+    h += `<div class="setcard"><div style="flex:1">
+        <div class="t">${esc(s.title)}<span class="tag">${esc(s.grammar||"自分の教材")}</span></div>
+        <div class="row" style="margin-top:6px"><div class="bar" style="flex:1"><i style="width:${m}%"></i></div><span class="muted">${m}%</span></div>
+        <div class="muted">練習 ${sessionsOf(s.id).length}回</div></div>
+      <button data-start="${esc(s.id)}">練習</button></div>`;
+  });
+  h += `</div>`;
+  $("#view").innerHTML = h;
+  $("#hdrInfo").textContent = "";
+  document.querySelectorAll("[data-start]").forEach(b => b.addEventListener("click", () => startSession(b.dataset.start)));
+  const br = $("#btnReview"); if (br) br.addEventListener("click", startReview);
+}
+
+/* ---------- セッション構築 ---------- */
+function startSession(setId){
+  const set = getSet(setId); if (!set) return;
+  const tasks = [];
+  const rv = reviewItems().filter(it => it.kind === "rp").slice(0, 3);
+  const rpYou = itemsOf(set).filter(it => it.kind === "rp" && !rv.find(r => r.id === it.id));
+  rv.concat(rpYou.slice(0, Math.max(2, 5 - rv.length))).forEach(it => tasks.push({type:"rep", item:it}));
+  let lastRp = -1;
+  (set.rp||[]).forEach(l => {
+    if (l[0]==="A") tasks.push({type:"partner", en:l[1], ja:l[2]||""});
+    else tasks.push({type:"you", item:itemsOf(set).find(it => it.id === `${set.id}-rp-${hash(l[1])}`)});
+    lastRp = tasks.length - 1;
+  });
+  const qs = shuffle(itemsOf(set).filter(it => it.kind === "q")).slice(0, 6);
+  const rq = reviewItems().filter(it => it.kind === "q" && it.setId !== set.id).slice(0, 2);
+  qs.concat(rq).forEach(it => tasks.push({type:"q", item:it}));
+  tasks.push({type:"end"});
+  beginSession({ setId, tasks, lastRp, title:set.title, scene:set.scene || "" });
+}
+function startReview(){
+  const tasks = reviewItems().slice(0, 10).map(it => ({ type: it.kind === "q" ? "q" : "rep", item: it }));
+  if (!tasks.length) return;
+  tasks.push({type:"end"});
+  beginSession({ setId:"review", tasks, lastRp:-1, title:"苦手の復習", scene:"" });
+}
+function beginSession(o){
+  S = Object.assign(o, { idx:0, start:Date.now(), stars:0, results:[], chat:[], rpDone:false, warned:false, saved:false });
+  S.cur = newTaskState();
+  clearInterval(timerIv);
+  timerIv = setInterval(tickTimer, 1000);
+  render();
+}
+const newTaskState = () => ({ tries:0, hinted:false, hintStage:0, done:false, listening:false, partnerShown:false });
+function tickTimer(){
+  if (!S) return;
+  const sec = Math.floor((Date.now() - S.start)/1000);
+  const el = $("#timer"); if (el) el.textContent = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
+  if (!S.warned && sec >= DB.settings.sessionMin*60 && S.tasks[S.idx].type !== "end"){
+    S.warned = true;
+    const w = $("#timeWarn"); if (w) w.style.display = "block";
+  }
+}
+function stepName(t){ return t.type==="rep" ? "① まねして言う" : (t.type==="partner"||t.type==="you") ? "② 会話ロールプレイ" : t.type==="q" ? "③ 瞬間英作文" : "おつかれさま!"; }
+
+/* ---------- セッション描画 ---------- */
+function renderTask(){
+  const t = S.tasks[S.idx];
+  const total = S.tasks.length - 1;
+  if (t.type === "end") return renderEnd();
+  let h = `<div class="shead"><span class="step">${stepName(t)}</span>
+    <span class="row"><span class="muted" id="timer">0:00</span><button class="ghost" id="btnQuit">✕ 終わる</button></span></div>
+    <div class="prog"><i style="width:${Math.round(S.idx/total*100)}%"></i></div>
+    <div class="card warn" id="timeWarn" style="display:${S.warned?"block":"none"}">設定した練習時間を過ぎました。今日はここまででもOKです。<div style="height:8px"></div><button id="btnFinishNow">ここで終わって記録する</button></div>`;
+  if (t.type === "partner" || t.type === "you"){
+    if (S.scene && S.idx === S.tasks.findIndex(x => x.type==="partner"||x.type==="you")) h += `<div class="scene">場面:${esc(S.scene)}</div>`;
+    h += `<div class="chat" id="chat">${S.chat.map(c => `<div class="bub ${c.who}">${esc(c.en)}${c.ja && c.showJa ? `<small>${esc(c.ja)}</small>` : ""}</div>`).join("")}</div>`;
+  }
+  h += `<div class="card">`;
+  const lv = hintLevel(S.setId);
+  if (t.type === "rep"){
+    h += `<div class="muted">お手本を聞いて、まねして言おう</div>
+      <div class="prompt-en">${esc(t.item.en)}</div><div class="prompt-ja">${esc(t.item.ja)}</div>`;
+  } else if (t.type === "partner"){
+    h += `<div class="muted">相手が話しています…</div><div class="nextrow"><button id="btnReplay">🔊 もう一度聞く</button><button id="btnPNext">次へ ▶</button></div>`;
+  } else if (t.type === "you"){
+    h += `<div class="muted">あなたの番です。英語で答えよう</div>`;
+    if (lv === 0) h += `<div class="prompt-en">${esc(t.item.en)}</div><div class="prompt-ja">${esc(t.item.ja)}</div>`;
+    else if (lv === 1) h += `<div class="prompt-big-ja">${esc(t.item.ja)}</div><div class="hint">ヒント:${esc(t.item.en.split(" ").slice(0,2).join(" "))} …</div>`;
+    else h += `<div class="prompt-big-ja">${esc(t.item.ja)}</div><div id="hintBox"></div>`;
+  } else if (t.type === "q"){
+    h += `<div class="muted">日本語を見て、英語で言おう</div><div class="prompt-big-ja">${esc(t.item.ja)}</div><div id="hintBox"></div>`;
+  }
+  if (t.type !== "partner"){
+    h += `<div class="controls">
+        <button id="btnModel">🔊 お手本</button>
+        <button class="mic" id="btnMic">${hasSR ? "🎤 話す" : "🗣 言ってみた"}</button></div>
+      ${(t.type==="q" || (t.type==="you" && lv===2)) ? `<div class="row" style="margin-top:8px"><button class="ghost" id="btnHint">💡 ヒント</button></div>` : ""}
+      <div class="fb" id="fb"></div>
+      <div class="nextrow" id="nextRow">${S.cur.done ? `<button class="pri" id="btnNext">次へ ▶</button>` : `<button class="ghost" id="btnSkip">スキップ</button>`}</div>`;
+  }
+  h += `</div>`;
+  $("#view").innerHTML = h;
+  tickTimer();
+  const chat = $("#chat"); if (chat) chat.scrollTop = chat.scrollHeight;
+  $("#btnQuit").addEventListener("click", quitSession);
+  const fin = $("#btnFinishNow"); if (fin) fin.addEventListener("click", () => { stopAll(); S.idx = S.tasks.length-1; S.cur = newTaskState(); render(); });
+
+  if (t.type === "partner") return runPartner(t);
+  $("#btnModel").addEventListener("click", () => { if (t.type !== "rep") S.cur.hinted = true; speak(t.item.en); });
+  $("#btnMic").addEventListener("click", () => onMic(t));
+  const bh = $("#btnHint"); if (bh) bh.addEventListener("click", () => showHint(t));
+  bindNext();
+  if (t.type === "rep" && !S.cur.done && S.cur.tries === 0) speak(t.item.en);
+}
+function bindNext(){
+  const n = $("#btnNext"); if (n) n.addEventListener("click", nextTask);
+  const s = $("#btnSkip"); if (s) s.addEventListener("click", () => { const t = S.tasks[S.idx]; finishItem(t, 0, "(スキップ)"); showAnswer(t, "スキップしました"); });
+}
+function showHint(t){
+  S.cur.hinted = true; S.cur.hintStage++;
+  const w = t.item.en.split(" ");
+  const txt = S.cur.hintStage === 1 ? w.slice(0, 2).join(" ") + " …" : t.item.en;
+  $("#hintBox").innerHTML = `<div class="hint">ヒント:${esc(txt)}</div>`;
+  if (S.cur.hintStage >= 2) $("#btnHint").disabled = true;
+}
+function runPartner(t){
+  if (!S.cur.partnerShown){
+    S.cur.partnerShown = true;
+    S.chat.push({ who:"a", en:t.en, ja:t.ja, showJa: hintLevel(S.setId) < 2 });
+    renderTask(); return;
+  }
+  const myIdx = S.idx;
+  const go = () => { if (S && S.idx === myIdx) setTimeout(() => { if (S && S.idx === myIdx) nextTask(); }, 450); };
+  speak(t.en, go);
+  $("#btnReplay").addEventListener("click", () => speak(t.en, go));
+  $("#btnPNext").addEventListener("click", () => { stopSpeak(); nextTask(); });
+}
+function setFb(cls, html){ const fb = $("#fb"); fb.className = "fb show " + cls; fb.innerHTML = html; }
+function onMic(t){
+  if (S.cur.done) return;
+  if (!hasSR){ // 自己判定モード
+    setFb("info", `<div class="ttl">こたえ</div><div class="prompt-en" style="font-size:1.2rem">${esc(t.item.en)}</div>
+      <div class="nextrow"><button class="pri" id="selfOk">言えた</button><button id="selfNg">言えなかった</button></div>`);
+    speak(t.item.en);
+    $("#selfOk").addEventListener("click", () => { finishItem(t, 1, "(自己判定)"); setFb("ok", `<div class="ttl">◯ OK!</div>`); });
+    $("#selfNg").addEventListener("click", () => { finishItem(t, 0, "(自己判定)"); showAnswer(t, "もう一度、お手本をまねしてみよう"); });
+    return;
+  }
+  const btn = $("#btnMic");
+  if (S.cur.listening){ stopListen(); return; }
+  listen({
+    onStart: () => { S.cur.listening = true; btn.classList.add("rec"); btn.textContent = "■ 止める"; setFb("info", `<div class="muted">聞いています…話し終わったら自動で止まります</div><div id="live"></div>`); },
+    onInterim: txt => { const l = $("#live"); if (l) l.textContent = txt; },
+    onDone: (alts, err) => {
+      S.cur.listening = false;
+      const b = $("#btnMic"); if (b){ b.classList.remove("rec"); b.textContent = "🎤 話す"; }
+      if (!$("#fb")) return;
+      if (err === "not-allowed" || err === "service-not-allowed")
+        return setFb("ng", `<div class="ttl">マイクが使えません</div>ブラウザの設定で、このページのマイクを許可してください。`);
+      if (!alts.length)
+        return setFb("info", `<div class="ttl">聞き取れませんでした</div>もう一度「話す」を押して、少し大きめの声で話してみよう。`);
+      const b2 = judge(t.item, alts);
+      if (b2.ok){
+        const r = (S.cur.tries === 0 && !S.cur.hinted) ? 2 : 1;
+        finishItem(t, r, b2.said);
+        setFb("ok", `<div class="ttl">${r===2 ? "◎ Perfect! ⭐⭐" : "◯ OK! ⭐"}</div>
+          <div class="muted">聞き取り:${esc(b2.said)}</div><div style="margin-top:6px">${tokHTML(b2)}</div>`);
+      } else {
+        S.cur.tries++;
+        if (S.cur.tries >= 3){
+          finishItem(t, 0, b2.said);
+          showAnswer(t, "3回チャレンジしたので答えを確認しよう", b2);
+        } else {
+          setFb("ng", `<div class="ttl">△ おしい!(${S.cur.tries}/3)</div>
+            <div class="muted">聞き取り:${esc(b2.said)}</div>
+            <div style="margin-top:6px">${tokHTML(b2)}</div>
+            <div class="muted" style="margin-top:6px">赤い単語が聞き取れませんでした。もう一度「話す」を押そう</div>`);
+        }
+      }
+    }
+  });
+}
+function showAnswer(t, msg, b){
+  setFb("ng", `<div class="ttl">${esc(msg)}</div>
+    <div class="prompt-en" style="font-size:1.2rem">${esc(t.item.en)}</div>
+    ${t.item.ja ? `<div class="muted">${esc(t.item.ja)}</div>` : ""}
+    ${b ? `<div class="muted" style="margin-top:6px">聞き取り:${esc(b.said)}</div>` : ""}
+    <div class="muted" style="margin-top:6px">この文は「苦手」に入り、次回優先して練習します</div>`);
+  speak(t.item.en);
+}
+function finishItem(t, r, said){
+  if (S.cur.done) return;
+  S.cur.done = true;
+  const mode = t.type === "rep" ? "rep" : t.type === "you" ? "rp" : "q";
+  DB.logs.push({ id:rid(), d:today(), t:Date.now(), set:t.item.setId, item:t.item.id, mode, r, said:String(said).slice(0,120) });
+  S.stars += r; S.results.push({ item:t.item, r });
+  save();
+  if (t.type === "you") S.chat.push({ who:"b", en:t.item.en, ja:"", showJa:false });
+  const nr = $("#nextRow"); if (nr){ nr.innerHTML = `<button class="pri" id="btnNext">次へ ▶</button>`; bindNext(); }
+}
+function nextTask(){
+  stopAll();
+  if (S.idx === S.lastRp) S.rpDone = true;
+  S.idx++; S.cur = newTaskState();
+  render();
+}
+function stopAll(){ abortListen(); stopSpeak(); }
+function saveSession(){
+  if (!S || S.saved) return;
+  if (!S.results.length) return;
+  S.saved = true;
+  const sec = Math.round((Date.now() - S.start)/1000);
+  DB.sessions.push({ id:rid(), d:fmtD(S.start), t:S.start, sec, set:S.setId, rpDone:S.rpDone });
+  save();
+}
+function quitSession(){
+  if (!confirm("練習を途中で終わりますか?(ここまでの記録は残ります)")) return;
+  stopAll(); saveSession(); endSessionUI();
+}
+function endSessionUI(){ clearInterval(timerIv); S = null; currentTab = "home"; render(); }
+function renderEnd(){
+  saveSession();
+  clearInterval(timerIv);
+  const sec = Math.round((Date.now() - S.start)/1000);
+  const n = S.results.length, ok = S.results.filter(r => r.r > 0).length, first = S.results.filter(r => r.r === 2).length;
+  const weak = S.results.filter(r => r.r < 2);
+  let h = `<div class="card center"><h2>おつかれさま!</h2>
+    <div class="stars">⭐ × ${S.stars}</div>
+    <div class="muted">${esc(S.title)} / ${Math.floor(sec/60)}分${sec%60}秒</div>
+    <div style="margin-top:8px">言えた文 ${ok} / ${n}(一発で言えた文 ${first})</div>
+    ${S.rpDone ? `<div class="muted" style="margin-top:4px">ロールプレイ完了:この単元 ${rpCount(S.setId)}回目</div>` : ""}</div>`;
+  if (weak.length){
+    h += `<div class="card"><h2>次回もう一度練習する文</h2>`;
+    weak.forEach((w,i) => h += `<div class="setcard"><div style="flex:1"><div class="t">${esc(w.item.en)}</div><div class="muted">${esc(w.item.ja)}</div></div><button data-say="${i}">🔊</button></div>`);
+    h += `</div>`;
+  }
+  h += `<button class="pri big" id="btnHome">ホームへ</button>`;
+  $("#view").innerHTML = h;
+  document.querySelectorAll("[data-say]").forEach(b => b.addEventListener("click", () => speak(weak[+b.dataset.say].item.en)));
+  $("#btnHome").addEventListener("click", endSessionUI);
+}
+
+/* ---------- 教材 ---------- */
+let editing = null; // {id|null, title, text}
+function renderMaterial(){
+  let h = "";
+  if (editing){
+    h += `<div class="card"><h2>${editing.id ? "教材を編集" : "自分の教材を作る"}</h2>
+      <div class="muted">この端末の中だけに保存されます(インターネット上には送られません)。教科書の文を入力する場合も、家庭内での利用にとどめてください。</div>
+      <label class="f">タイトル</label><input type="text" id="edTitle" value="${esc(editing.title)}" placeholder="例:Unit 5 の会話">
+      <label class="f">内容</label>
+      <textarea id="edText" placeholder="A: Hello. How are you? | こんにちは。元気?
+B: I'm fine, thank you. | 元気だよ、ありがとう。
+Q: 私はテニスが好きです。 = I like tennis.">${esc(editing.text)}</textarea>
+      <div class="muted" style="margin-top:6px">
+        ・<b>A:</b> 相手のセリフ / <b>B:</b> 自分のセリフ(「|」のあとに日本語訳。省略可)<br>
+        ・<b>Q:</b> 瞬間英作文(日本語 = 英語。別の正解は「/」で区切る)<br>
+        ・B または Q が1行以上必要です。</div>
+      <div id="edErr" class="muted" style="color:var(--ng);margin-top:6px"></div>
+      <div class="nextrow"><button class="pri" id="edSave">保存</button><button id="edCancel">キャンセル</button></div></div>`;
+    $("#view").innerHTML = h;
+    $("#edCancel").addEventListener("click", () => { editing = null; render(); });
+    $("#edSave").addEventListener("click", saveCustom);
+    return;
+  }
+  h += `<div class="card"><h2>自分の教材</h2>`;
+  if (!DB.custom.length) h += `<div class="muted">まだありません。教科書の会話文などを入力すると、同じ流れで練習できます。</div>`;
+  DB.custom.forEach(s => {
+    h += `<div class="setcard"><div style="flex:1"><div class="t">${esc(s.title)}</div><div class="muted">会話 ${(s.rp||[]).length}行 / 英作文 ${(s.q||[]).length}問</div></div>
+      <button data-edit="${esc(s.id)}">編集</button><button class="danger" data-del="${esc(s.id)}">削除</button></div>`;
+  });
+  h += `<div style="height:10px"></div><button class="pri big" id="btnNew">＋ 教材を作る</button></div>`;
+  h += `<div class="card"><h2>内蔵の教材(オリジナル)</h2><div class="muted">NEW HORIZONの文法の流れに合わせて作った、オリジナルの会話です。</div>`;
+  SETS.forEach(s => {
+    h += `<details><summary>${esc(s.title)}<span class="tag">${esc(s.grammar)}</span></summary><div class="lines">
+      <div class="muted">場面:${esc(s.scene)}</div>
+      ${s.rp.map(l => `<div><b>${l[0]==="A"?"相手":"自分"}:</b> ${esc(l[1])} <span class="muted">${esc(l[2])}</span></div>`).join("")}
+      <div class="muted" style="margin-top:6px">瞬間英作文</div>
+      ${s.q.map(q => `<div>${esc(q[0])} → ${esc(q[1])}</div>`).join("")}</div></details>`;
+  });
+  h += `</div>`;
+  $("#view").innerHTML = h;
+  $("#btnNew").addEventListener("click", () => { editing = { id:null, title:"", text:"" }; render(); });
+  document.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => {
+    const s = DB.custom.find(x => x.id === b.dataset.edit); if (!s) return;
+    editing = { id:s.id, title:s.title, text:s.src || "" }; render();
+  }));
+  document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+    const s = DB.custom.find(x => x.id === b.dataset.del); if (!s) return;
+    if (!confirm(`「${s.title}」を削除しますか?(練習記録は残ります)`)) return;
+    DB.custom = DB.custom.filter(x => x.id !== s.id); save(); render();
+  }));
+}
+function parseCustom(text){
+  const rp = [], q = [], errs = [];
+  text.split(/\r?\n/).forEach((line, i) => {
+    const L = line.trim(); if (!L) return;
+    const m = L.match(/^([ABQabq])\s*[::]\s*(.+)$/);
+    if (!m){ errs.push(i+1); return; }
+    const k = m[1].toUpperCase(), body = m[2];
+    if (k === "Q"){
+      const p = body.split(/[==]/);
+      if (p.length < 2 || !p[0].trim() || !p[1].trim()){ errs.push(i+1); return; }
+      const ens = p.slice(1).join("=").split("/").map(x => x.trim()).filter(Boolean);
+      q.push([p[0].trim(), ens[0], ens.slice(1)]);
+    } else {
+      const p = body.split(/[||]/);
+      const en = p[0].trim(); if (!en){ errs.push(i+1); return; }
+      rp.push([k, en, (p[1]||"").trim(), []]);
+    }
+  });
+  return { rp, q, errs };
+}
+function saveCustom(){
+  const title = $("#edTitle").value.trim(), text = $("#edText").value;
+  const p = parseCustom(text);
+  const err = [];
+  if (!title) err.push("タイトルを入力してください。");
+  if (p.errs.length) err.push(`${p.errs.join(", ")}行目の書き方を確認してください(A: / B: / Q: で始めます)。`);
+  if (!p.rp.some(l => l[0]==="B") && !p.q.length) err.push("B または Q の行が1行以上必要です。");
+  if (err.length){ $("#edErr").innerHTML = err.map(esc).join("<br>"); return; }
+  const obj = { id: editing.id || "c" + rid(), title, grammar:"", scene:"", rp:p.rp, q:p.q, src:text, updatedAt:Date.now(), custom:true };
+  const i = DB.custom.findIndex(x => x.id === obj.id);
+  if (i >= 0) DB.custom[i] = obj; else DB.custom.push(obj);
+  save(); editing = null; toast("保存しました"); render();
+}
+
+/* ---------- 記録(保護者向け) ---------- */
+function renderRecords(){
+  const days = dayStats(); const idx = itemIndex();
+  let h = `<div class="card"><h2>最近14日間</h2><table><tr><th>日付</th><th class="n">時間</th><th class="n">文の数</th><th class="n">言えた</th><th class="n">一発</th></tr>`;
+  const d = new Date();
+  for (let i=0;i<14;i++){
+    const k = fmtD(d), v = days[k];
+    h += `<tr><td>${k.slice(5).replace("-","/")}</td><td class="n">${v ? Math.round(v.sec/60)+"分" : "-"}</td><td class="n">${v ? v.n : "-"}</td>
+      <td class="n">${v && v.n ? Math.round(v.ok/v.n*100)+"%" : "-"}</td><td class="n">${v && v.n ? Math.round(v.first/v.n*100)+"%" : "-"}</td></tr>`;
+    d.setDate(d.getDate()-1);
+  }
+  h += `</table></div>`;
+  h += `<div class="card"><h2>単元ごとの達成度</h2>`;
+  allSets().filter(s => itemsOf(s).length).forEach(s => {
+    const m = Math.round(mastery(s)*100);
+    h += `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(s.title)}</span><span class="muted">${m}% / 練習${sessionsOf(s.id).length}回 / ロールプレイ${rpCount(s.id)}回</span></div><div class="bar"><i style="width:${m}%"></i></div></div>`;
+  });
+  h += `</div>`;
+  const rv = reviewItems().slice(0, 15);
+  const lm = latestMap();
+  h += `<div class="card"><h2>苦手な文(直近で言えなかった・ヒントを使った)</h2>`;
+  if (!rv.length) h += `<div class="muted">今のところありません。</div>`;
+  else {
+    h += `<table><tr><th>文</th><th>最後の聞き取り</th></tr>`;
+    rv.forEach(it => { const l = lm[it.id]; h += `<tr><td>${esc(it.en)}<div class="muted">${esc(it.ja)}</div></td><td>${l.r===0?"✕":"△"} ${esc(l.said)}</td></tr>`; });
+    h += `</table>`;
+  }
+  h += `</div>`;
+  const recent = DB.logs.slice(-30).reverse();
+  h += `<div class="card"><h2>最近の発話(30件)</h2>`;
+  if (!recent.length) h += `<div class="muted">まだ記録がありません。</div>`;
+  else {
+    h += `<table><tr><th>日時</th><th>お手本 / 聞き取り</th><th class="n">結果</th></tr>`;
+    recent.forEach(l => {
+      const it = idx[l.item]; const dt = new Date(l.t);
+      h += `<tr><td>${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,"0")}</td>
+        <td>${esc(it ? it.en : "(削除された教材)")}<div class="muted">${esc(l.said)}</div></td><td class="n">${["✕","◯","◎"][l.r]}</td></tr>`;
+    });
+    h += `</table>`;
+  }
+  h += `</div>`;
+  $("#view").innerHTML = h;
+}
+
+/* ---------- 設定 ---------- */
+function renderSettings(){
+  const st = DB.settings;
+  let h = `<div class="card"><h2>音声</h2>
+    <label class="f">読み上げの速さ:<span id="rateV">${st.rate.toFixed(2)}</span></label>
+    <input type="range" id="rate" min="0.6" max="1.1" step="0.05" value="${st.rate}" style="width:100%">
+    <label class="f">声</label>
+    <select id="voice"><option value="">自動(アメリカ英語)</option>
+      ${voices.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI===st.voiceURI?"selected":""}>${esc(v.name)}(${esc(v.lang)})</option>`).join("")}</select>
+    ${hasTTS ? "" : `<div class="muted" style="color:var(--ng)">このブラウザは読み上げに対応していません。</div>`}
+    <div style="height:10px"></div><button id="testTTS">🔊 試しに聞く</button></div>`;
+  h += `<div class="card"><h2>判定と練習時間</h2>
+    <label class="f">判定のきびしさ</label>
+    <select id="thr">
+      <option value="0.6" ${st.threshold==0.6?"selected":""}>やさしい(だいたい言えればOK)</option>
+      <option value="0.75" ${st.threshold==0.75?"selected":""}>ふつう(おすすめ)</option>
+      <option value="0.9" ${st.threshold==0.9?"selected":""}>きびしい(ほぼ完璧)</option></select>
+    <label class="f">1回の練習時間の目安</label>
+    <select id="smin">${[10,15,20].map(m => `<option value="${m}" ${st.sessionMin==m?"selected":""}>${m}分</option>`).join("")}</select>
+    <div class="muted" style="margin-top:6px">目安の時間を過ぎると「今日はここまででOK」と表示します。</div></div>`;
+  h += `<div class="card"><h2>マイクのテスト</h2>
+    ${hasSR ? `<button id="testMic">🎤 英語で何か話してみる</button><div id="micOut" class="muted" style="margin-top:8px"></div>`
+            : `<div class="muted">このブラウザは音声認識に対応していません。AndroidはChrome、iPadはSafariで開いてください。</div>`}
+    <div class="muted" style="margin-top:8px">※ 音声認識はブラウザの機能を使うため、音声はGoogle(Android)やApple(iPad)のサーバーに送られて文字になります。</div></div>`;
+  h += `<div class="card"><h2>記録の引き継ぎ(AndroidとiPadの間)</h2>
+    <div class="muted">記録はこの端末のブラウザの中だけに保存されています。もう一方の端末に移すときは、ここで「書き出す」→ もう一方の端末で「読み込む」をしてください。両方の記録はまとめて合算されます(重複はしません)。</div>
+    <div class="nextrow"><button class="pri" id="exp">⬆ 書き出す</button><button id="impBtn">⬇ 読み込む</button></div>
+    <input type="file" id="imp" accept=".json,application/json" style="display:none">
+    <div class="muted" style="margin-top:8px">記録:${DB.logs.length}件 / 練習:${DB.sessions.length}回 / 自分の教材:${DB.custom.length}件</div></div>`;
+  h += `<div class="card"><h2>リセット</h2><button class="danger" id="reset">この端末の記録をすべて消去</button></div>`;
+  $("#view").innerHTML = h;
+
+  $("#rate").addEventListener("input", e => { st.rate = +e.target.value; $("#rateV").textContent = st.rate.toFixed(2); save(); });
+  $("#voice").addEventListener("change", e => { st.voiceURI = e.target.value; save(); });
+  $("#testTTS").addEventListener("click", () => speak("Hello! Nice to meet you. Let's practice English together."));
+  $("#thr").addEventListener("change", e => { st.threshold = +e.target.value; save(); });
+  $("#smin").addEventListener("change", e => { st.sessionMin = +e.target.value; save(); });
+  const tm = $("#testMic");
+  if (tm) tm.addEventListener("click", () => {
+    const out = $("#micOut");
+    listen({
+      onStart: () => { out.textContent = "聞いています…"; },
+      onInterim: t => { out.textContent = t; },
+      onDone: (alts, err) => {
+        if (err === "not-allowed" || err === "service-not-allowed") out.textContent = "マイクが許可されていません。ブラウザの設定で許可してください。";
+        else out.textContent = alts.length ? "聞き取り:" + alts[0] : "聞き取れませんでした(" + (err || "無音") + ")";
+      }
+    });
+  });
+  $("#exp").addEventListener("click", exportData);
+  $("#impBtn").addEventListener("click", () => $("#imp").click());
+  $("#imp").addEventListener("change", importData);
+  $("#reset").addEventListener("click", () => {
+    if (!confirm("この端末の練習記録と自分の教材をすべて消去します。元に戻せません。よろしいですか?")) return;
+    if (!confirm("本当に消去しますか?(先に「書き出す」でバックアップすることをおすすめします)")) return;
+    DB = { v:1, deviceId:DB.deviceId, settings:DB.settings, logs:[], sessions:[], custom:[] };
+    save(); toast("消去しました"); render();
+  });
+}
+async function exportData(){
+  const data = { app:"speakup", v:1, exportedAt:new Date().toISOString(), from:DB.deviceId, logs:DB.logs, sessions:DB.sessions, custom:DB.custom };
+  const name = `speakup-backup-${today().replace(/-/g,"")}.json`;
+  const blob = new Blob([JSON.stringify(data)], { type:"application/json" });
+  try {
+    const file = new File([blob], name, { type:"application/json" });
+    if (navigator.canShare && navigator.canShare({ files:[file] })){
+      await navigator.share({ files:[file], title:"Speak Up! 記録" });
+      return;
+    }
+  } catch(e){ if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("書き出しました");
+}
+function importData(e){
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d;
+    try { d = JSON.parse(rd.result); } catch(err){ toast("ファイルを読み込めませんでした"); return; }
+    if (!d || d.app !== "speakup"){ toast("このアプリの記録ファイルではありません"); return; }
+    const ids = new Set(DB.logs.map(l => l.id)), sids = new Set(DB.sessions.map(s => s.id));
+    let nl = 0, ns = 0, nc = 0;
+    (d.logs||[]).forEach(l => { if (l && l.id && !ids.has(l.id)){ DB.logs.push(l); nl++; } });
+    (d.sessions||[]).forEach(s => { if (s && s.id && !sids.has(s.id)){ DB.sessions.push(s); ns++; } });
+    (d.custom||[]).forEach(c => {
+      if (!c || !c.id) return;
+      const i = DB.custom.findIndex(x => x.id === c.id);
+      if (i < 0){ DB.custom.push(c); nc++; }
+      else if ((c.updatedAt||0) > (DB.custom[i].updatedAt||0)){ DB.custom[i] = c; nc++; }
+    });
+    DB.logs.sort((a,b) => a.t - b.t); DB.sessions.sort((a,b) => a.t - b.t);
+    save(); toast(`読み込みました(記録${nl}件・練習${ns}回・教材${nc}件を追加)`); render();
+  };
+  rd.readAsText(f);
+}
+
+render();
+</script>
+</body>
+</html>
