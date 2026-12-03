@@ -383,30 +383,38 @@ function align(t, s){
   for (let i=1;i<=n;i++) for (let j=1;j<=m;j++)
     D[i][j] = Math.min(D[i-1][j]+1, D[i][j-1]+1, D[i-1][j-1] + (t[i-1]===s[j-1] ? 0 : 1));
   const marks = new Array(n).fill(false);
-  const sub = new Array(n).fill(null); // 置き換わった語(お手本の語 → 聞き取った語)
+  const sub = new Array(n).fill(null);   // 置き換わった語(お手本の語 → 聞き取った語)
+  const smark = new Array(m).fill(false); // 聞き取った語のうち、お手本と対応がついたもの(一致・置き換え)
   let i=n, j=m;
   while (i>0 && j>0){
-    if (t[i-1]===s[j-1] && D[i][j]===D[i-1][j-1]) { marks[i-1]=true; i--; j--; }
-    else if (D[i][j]===D[i-1][j-1]+1) { sub[i-1]=s[j-1]; i--; j--; }
+    if (t[i-1]===s[j-1] && D[i][j]===D[i-1][j-1]) { marks[i-1]=true; smark[j-1]=true; i--; j--; }
+    else if (D[i][j]===D[i-1][j-1]+1) { sub[i-1]=s[j-1]; smark[j-1]=true; i--; j--; }
     else if (D[i][j]===D[i-1][j]+1) { i--; }
     else { j--; }
   }
-  return { dist:D[n][m], marks, sub };
+  return { dist:D[n][m], marks, sub, smark, said:s };
 }
 /* 文法上ぬかせない語:抜けたり別の語になったりしたら、全体の一致率に関係なく不正解 */
 const REQUIRED = new Set(["a","an","the","not","cannot","am","is","are","do","does"]);
 /* said が target から s / es / ies→y を取った形か(三単現・複数形の s 抜け) */
 function sDropped(target, said){
-  if (!said) return false;
+  if (!said || !target) return false;
   return said+"s"===target || said+"es"===target || (target.endsWith("ies") && target.slice(0,-3)+"y"===said);
 }
 function grammarErrors(T, a){
   const errs = [];
+  // お手本の語が抜けた・別の語になった
   T.forEach((w,i) => {
     if (a.marks[i]) return;
     const got = a.sub[i];
     if (sDropped(w, got)) errs.push(`「${w}」の ${w.endsWith("ies") && !got.endsWith("ie") ? "ies" : w.slice(got.length)} が抜けています(${got} になっています)`);
+    else if (sDropped(got, w)) errs.push(`「${w}」に s は不要です(${got} になっています)`);
     else if (REQUIRED.has(w)) errs.push(got ? `「${w}」が「${got}」になっています` : `「${w}」が抜けています`);
+    else if (got && REQUIRED.has(got)) errs.push(`「${w}」が「${got}」になっています`);
+  });
+  // お手本にない語が余分に入った(例:she is a my teacher の a)
+  a.said.forEach((w,j) => {
+    if (!a.smark[j] && REQUIRED.has(w)) errs.push(`「${w}」は不要です`);
   });
   return errs;
 }
@@ -853,7 +861,7 @@ function renderSettings(){
       <option value="0.6" ${st.threshold==0.6?"selected":""}>やさしい(だいたい言えればOK・文法チェックなし)</option>
       <option value="0.75" ${st.threshold==0.75?"selected":""}>ふつう(おすすめ・文法チェックあり)</option>
       <option value="0.9" ${st.threshold==0.9?"selected":""}>きびしい(ほぼ完璧・文法チェックあり)</option></select>
-    <div class="muted" style="margin-top:6px">文法チェック:a / an / the、not、am / is / are、do / does が抜けたり別の語になったりした場合と、三単現・複数形の s が抜けた場合は、他が合っていても不正解にします。</div>
+    <div class="muted" style="margin-top:6px">文法チェック:a / an / the、not、am / is / are、do / does が抜けたり、余分に入ったり、別の語になったりした場合と、三単現・複数形の s が抜けた・余分についた場合は、他が合っていても不正解にします。</div>
     <label class="f">1回の練習時間の目安</label>
     <select id="smin">${[10,15,20].map(m => `<option value="${m}" ${st.sessionMin==m?"selected":""}>${m}分</option>`).join("")}</select>
     <div class="muted" style="margin-top:6px">目安の時間を過ぎると「今日はここまででOK」と表示します。</div></div>`;
