@@ -383,28 +383,50 @@ function align(t, s){
   for (let i=1;i<=n;i++) for (let j=1;j<=m;j++)
     D[i][j] = Math.min(D[i-1][j]+1, D[i][j-1]+1, D[i-1][j-1] + (t[i-1]===s[j-1] ? 0 : 1));
   const marks = new Array(n).fill(false);
+  const sub = new Array(n).fill(null); // 置き換わった語(お手本の語 → 聞き取った語)
   let i=n, j=m;
   while (i>0 && j>0){
     if (t[i-1]===s[j-1] && D[i][j]===D[i-1][j-1]) { marks[i-1]=true; i--; j--; }
-    else if (D[i][j]===D[i-1][j-1]+1) { i--; j--; }
+    else if (D[i][j]===D[i-1][j-1]+1) { sub[i-1]=s[j-1]; i--; j--; }
     else if (D[i][j]===D[i-1][j]+1) { i--; }
     else { j--; }
   }
-  return { dist:D[n][m], marks };
+  return { dist:D[n][m], marks, sub };
+}
+/* 文法上ぬかせない語:抜けたり別の語になったりしたら、全体の一致率に関係なく不正解 */
+const REQUIRED = new Set(["a","an","the","not","cannot","am","is","are","do","does"]);
+/* said が target から s / es / ies→y を取った形か(三単現・複数形の s 抜け) */
+function sDropped(target, said){
+  if (!said) return false;
+  return said+"s"===target || said+"es"===target || (target.endsWith("ies") && target.slice(0,-3)+"y"===said);
+}
+function grammarErrors(T, a){
+  const errs = [];
+  T.forEach((w,i) => {
+    if (a.marks[i]) return;
+    const got = a.sub[i];
+    if (sDropped(w, got)) errs.push(`「${w}」の ${w.endsWith("ies") && !got.endsWith("ie") ? "ies" : w.slice(got.length)} が抜けています(${got} になっています)`);
+    else if (REQUIRED.has(w)) errs.push(got ? `「${w}」が「${got}」になっています` : `「${w}」が抜けています`);
+  });
+  return errs;
 }
 function judge(item, saids){
   const targets = [item.en, ...(item.alt||[])];
+  const strict = DB.settings.threshold > 0.6 + 1e-9; // 「やさしい」以外は文法チェックあり
   let best = null;
   for (const said of saids) for (const tg of targets){
     const T = norm(tg), Sx = norm(said);
     const a = align(T, Sx);
     const score = 1 - a.dist / Math.max(T.length, Sx.length, 1);
-    if (!best || score > best.score) best = { score, tokens:T, marks:a.marks, said, target:tg };
+    const errs = strict ? grammarErrors(T, a) : [];
+    const ok = score >= DB.settings.threshold - 1e-9 && errs.length === 0;
+    const c = { score, tokens:T, marks:a.marks, said, target:tg, errs, ok };
+    if (!best || (c.ok && !best.ok) || (c.ok === best.ok && c.score > best.score)) best = c;
   }
-  best.ok = best.score >= DB.settings.threshold - 1e-9;
   return best;
 }
 const tokHTML = b => b.tokens.map((w,i) => `<span class="tok ${b.marks[i]?"hit":"miss"}">${esc(w)}</span>`).join("");
+const errHTML = b => b.errs && b.errs.length ? `<div style="margin-top:6px;color:var(--ng);font-weight:600">${b.errs.map(esc).join("<br>")}</div>` : "";
 
 /* ============================================================
    画面描画
@@ -618,8 +640,8 @@ function onMic(t){
         } else {
           setFb("ng", `<div class="ttl">△ おしい!(${S.cur.tries}/3)</div>
             <div class="muted">聞き取り:${esc(b2.said)}</div>
-            <div style="margin-top:6px">${tokHTML(b2)}</div>
-            <div class="muted" style="margin-top:6px">赤い単語が聞き取れませんでした。もう一度「話す」を押そう</div>`);
+            <div style="margin-top:6px">${tokHTML(b2)}</div>${errHTML(b2)}
+            <div class="muted" style="margin-top:6px">赤い単語を確認して、もう一度「話す」を押そう</div>`);
         }
       }
     }
@@ -629,7 +651,7 @@ function showAnswer(t, msg, b){
   setFb("ng", `<div class="ttl">${esc(msg)}</div>
     <div class="prompt-en" style="font-size:1.2rem">${esc(t.item.en)}</div>
     ${t.item.ja ? `<div class="muted">${esc(t.item.ja)}</div>` : ""}
-    ${b ? `<div class="muted" style="margin-top:6px">聞き取り:${esc(b.said)}</div>` : ""}
+    ${b ? `<div class="muted" style="margin-top:6px">聞き取り:${esc(b.said)}</div>${errHTML(b)}` : ""}
     <div class="muted" style="margin-top:6px">この文は「苦手」に入り、次回優先して練習します</div>`);
   speak(t.item.en);
 }
@@ -828,9 +850,10 @@ function renderSettings(){
   h += `<div class="card"><h2>判定と練習時間</h2>
     <label class="f">判定のきびしさ</label>
     <select id="thr">
-      <option value="0.6" ${st.threshold==0.6?"selected":""}>やさしい(だいたい言えればOK)</option>
-      <option value="0.75" ${st.threshold==0.75?"selected":""}>ふつう(おすすめ)</option>
-      <option value="0.9" ${st.threshold==0.9?"selected":""}>きびしい(ほぼ完璧)</option></select>
+      <option value="0.6" ${st.threshold==0.6?"selected":""}>やさしい(だいたい言えればOK・文法チェックなし)</option>
+      <option value="0.75" ${st.threshold==0.75?"selected":""}>ふつう(おすすめ・文法チェックあり)</option>
+      <option value="0.9" ${st.threshold==0.9?"selected":""}>きびしい(ほぼ完璧・文法チェックあり)</option></select>
+    <div class="muted" style="margin-top:6px">文法チェック:a / an / the、not、am / is / are、do / does が抜けたり別の語になったりした場合と、三単現・複数形の s が抜けた場合は、他が合っていても不正解にします。</div>
     <label class="f">1回の練習時間の目安</label>
     <select id="smin">${[10,15,20].map(m => `<option value="${m}" ${st.sessionMin==m?"selected":""}>${m}分</option>`).join("")}</select>
     <div class="muted" style="margin-top:6px">目安の時間を過ぎると「今日はここまででOK」と表示します。</div></div>`;
